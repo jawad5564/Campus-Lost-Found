@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Campus Find</string>
+    <string name="app_tagline">Lost something? Let\'s find it together.</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_add">Post</string>
+    <string name="nav_my_reports">My Reports</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Auth -->
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in to report or reclaim campus belongings.</string>
+    <string name="register_title">Create account</string>
+    <string name="register_subtitle">Join your campus community to help reunite lost items.</string>
+    <string name="email_hint">Email address</string>
+    <string name="password_hint">Password</string>
+    <string name="confirm_password_hint">Confirm password</string>
+    <string name="full_name_hint">Full name</string>
+    <string name="university_hint">University name</string>
+    <string name="university_disclaimer">Self-reported university name (not institution-verified).</string>
+    <string name="phone_hint">Phone number</string>
+    <string name="btn_login">Sign In</string>
+    <string name="btn_register">Create Account</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="no_account">Don\'t have an account? Sign up</string>
+    <string name="have_account">Already have an account? Sign in</string>
+    <string name="remember_email">Remember email on this device</string>
+    <string name="reset_password_title">Reset Password</string>
+    <string name="reset_password_message">Enter your registered email address and we will send you a password reset link.</string>
+    <string name="send_reset_link">Send Link</string>
+    <string name="reset_email_sent">Password reset email sent. Check your inbox.</string>
+
+    <!-- Firebase Not Configured Banner -->
+    <string name="firebase_not_configured_title">Firebase Setup Required</string>
+    <string name="firebase_not_configured_msg">Add your Firebase project\'s google-services.json file to app/ and enable Auth, Realtime Database, and Storage to activate live data.</string>
+
+    <!-- Home & Explore -->
+    <string name="greeting_default">Hello, Student</string>
+    <string name="greeting_format">Hi, %1$s</string>
+    <string name="home_banner_title">Found something on campus?</string>
+    <string name="home_banner_subtitle">Post a quick report so the owner can find it faster.</string>
+    <string name="search_hint">Search items, location, description…</string>
+    <string name="stat_lost">Lost</string>
+    <string name="stat_found">Found</string>
+    <string name="stat_resolved">Resolved</string>
+    <string name="section_categories">Categories</string>
+    <string name="section_recent_reports">Recent Reports</string>
+    <string name="see_all">See all</string>
+    <string name="explore_title">Explore Reports</string>
+    <string name="reports_refreshed">Reports refreshed</string>
+    <string name="empty_reports_title">No reports found</string>
+    <string name="empty_reports_subtitle">Try adjusting your search or filters, or post the first report.</string>
+    <string name="empty_my_reports_title">You haven\'t posted any reports yet</string>
+    <string name="empty_my_reports_subtitle">Tap the + button to report a lost or found item on campus.</string>
+    <string name="shake_hint">Tip: Shake your phone to refresh reports</string>
+
+    <!-- Filters & Badges -->
+    <string name="filter_all">All</string>
+    <string name="type_lost">Lost</string>
+    <string name="type_found">Found</string>
+    <string name="status_active">Active</string>
+    <string name="status_resolved">Resolved</string>
+
+    <!-- Categories -->
+    <string name="cat_all">All</string>
+    <string name="cat_electronics">Electronics</string>
+    <string name="cat_id_cards">ID Cards</string>
+    <string name="cat_bags">Bags</string>
+    <string name="cat_books">Books</string>
+    <string name="cat_keys">Keys</string>
+    <string name="cat_wallets">Wallets</string>
+    <string name="cat_clothing">Clothing</string>
+    <string name="cat_others">Others</string>
+
+    <!-- Add / Edit Report -->
+    <string name="add_report_title">New Report</string>
+    <string name="edit_report_title">Edit Report</string>
+    <string name="label_report_type">What happened?</string>
+    <string name="label_item_photo">Item Photo</string>
+    <string name="btn_take_photo">Camera</string>
+    <string name="btn_pick_gallery">Gallery</string>
+    <string name="btn_remove_photo">Remove</string>
+    <string name="hint_item_title">Item title (e.g., Blue Dell Backpack)</string>
+    <string name="hint_category">Category</string>
+    <string name="hint_description">Describe distinguishing details, brand, color…</string>
+    <string name="hint_location">Campus location (e.g., Central Library, 2nd Floor)</string>
+    <string name="hint_event_date">Date lost / found</string>
+    <string name="hint_contact_preference">How should people contact you?</string>
+    <string name="hint_contact_phone">Contact phone number (only shown if shared)</string>
+    <string name="hint_contact_email">Contact email (only shown if shared)</string>
+    <string name="contact_pref_none">Do not display contact details</string>
+    <string name="contact_pref_phone">Share phone number for calls</string>
+    <string name="contact_pref_email">Share email address</string>
+    <string name="contact_pref_both">Share both phone and email</string>
+    <string name="privacy_contact_note">Private by default. Only fields allowed by your contact preference are saved on the report.</string>
+    <string name="btn_submit_report">Publish Report</string>
+    <string name="btn_save_changes">Save Changes</string>
+    <string name="label_report_status">Report Status</string>
+    <string name="report_created">Report published successfully!</string>
+    <string name="report_updated">Report updated successfully!</string>
+    <string name="report_deleted">Report deleted.</string>
+    <string name="uploading_image">Uploading photo…</string>
+
+    <!-- Details -->
+    <string name="details_title">Report Details</string>
+    <string name="posted_by_format">Posted by %1$s</string>
+    <string name="btn_call_poster">Call Poster</string>
+    <string name="btn_email_poster">Email Poster</string>
+    <string name="btn_share">Share</string>
+    <string name="btn_mark_resolved">Mark as Resolved</string>
+    <string name="btn_reopen_report">Reopen Report</string>
+    <string name="btn_edit">Edit</string>
+    <string name="btn_delete">Delete</string>
+    <string name="no_contact_shared">The poster chose not to display direct contact info on this report.</string>
+    <string name="delete_report_title">Delete Report?</string>
+    <string name="delete_report_message">This action permanently removes the report and cannot be undone.</string>
+    <string name="cancel">Cancel</string>
+    <string name="report_not_found">This report is no longer available or has been deleted.</string>
+    <string name="unauthorized_edit">You can only edit your own reports.</string>
+
+    <!-- My Reports -->
+    <string name="my_reports_title">My Reports</string>
+
+    <!-- Profile & Edit Profile -->
+    <string name="profile_title">Profile</string>
+    <string name="edit_profile_title">Edit Profile</string>
+    <string name="btn_edit_profile">Edit Profile</string>
+    <string name="btn_settings">Settings</string>
+    <string name="btn_logout">Sign Out</string>
+    <string name="logout_confirm_title">Sign Out?</string>
+    <string name="logout_confirm_message">You will need to sign in again to manage your reports.</string>
+    <string name="profile_updated">Profile updated successfully!</string>
+    <string name="total_reports_label">Total Reports</string>
+    <string name="resolved_reports_label">Resolved</string>
+    <string name="member_since_format">Member since %1$s</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="section_appearance">Appearance</string>
+    <string name="pref_dark_mode">Dark Mode</string>
+    <string name="pref_dark_mode_desc">Switch between light and dark interface</string>
+    <string name="section_behavior">Features &amp; Preferences</string>
+    <string name="pref_shake_refresh">Shake to Refresh</string>
+    <string name="pref_shake_refresh_desc">Shake your phone on Home or Explore to reload reports</string>
+    <string name="pref_notifications">Notification Preference</string>
+    <string name="pref_notifications_desc">Saved locally on this device (push alerts not enabled yet)</string>
+    <string name="section_info">Information</string>
+    <string name="pref_about">About Campus Find</string>
+    <string name="pref_about_desc">Version, developer info, and privacy summary</string>
+    <string name="pref_source_code">Project Repository &amp; Help</string>
+    <string name="pref_source_code_desc">Opens project documentation link in browser</string>
+    <string name="github_placeholder_url">https://github.com</string>
+
+    <!-- About -->
+    <string name="about_title">About Campus Find</string>
+    <string name="about_version_format">Version %1$s</string>
+    <string name="about_description">Campus Find is a university Lost &amp; Found Android application built with Java, XML layouts, Material Design 3, and Firebase. It helps students report missing items, share found belongings, search campus posts, and reconnect safely.</string>
+    <string name="about_team_title">Developer / Team Information</string>
+    <string name="about_team_body">Final Lab Project — Mobile Application Development Lab (0613-410)\n\nUpdate this section with your team members\' names, student IDs, and GitHub repository URL before final submission.</string>
+    <string name="about_privacy_title">Privacy &amp; Security</string>
+    <string name="about_privacy_body">Your email and phone number are stored privately under your authenticated account. Reports only include contact details when you explicitly choose to share them. Firebase Realtime Database and Storage rules restrict modifications to the report owner.</string>
+    <string name="about_libraries_title">Technologies Used</string>
+    <string name="about_libraries_body">• AndroidX &amp; Material Design 3\n• Firebase Authentication\n• Firebase Realtime Database\n• Firebase Cloud Storage\n• Glide Image Loading\n• Android SensorManager (Accelerometer)</string>
+    <string name="btn_open_guide">Open Firebase Docs</string>
+    <string name="firebase_docs_url">https://firebase.google.com/docs/android/setup</string>
+
+    <!-- Errors & Permissions -->
+    <string name="error_no_internet">No internet connection. Please check your network and try again.</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="error_camera_permission">Camera permission is required to capture photos.</string>
+    <string name="error_no_app_found">No compatible app found on this device to handle this action.</string>
+    <string name="error_image_failed">Could not process selected image. Please try another photo.</string>
+    <string name="error_storage_upload">Photo upload failed. Check your Firebase Storage setup and internet connection.</string>
+    <string name="error_no_accelerometer">No accelerometer sensor detected on this device.</string>
+</resources>

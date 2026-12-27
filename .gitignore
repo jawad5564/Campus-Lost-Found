@@ -1,0 +1,31 @@
+# Gradle & Android Studio build outputs
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Signing & sensitive credentials (NEVER commit these!)
+*.jks
+*.keystore
+key.properties
+*service-account*.json
+*adminsdk*.json
+
+# Note: google-services.json contains client identifiers for Firebase.
+# Uncomment the line below if your instructor requires keeping it out of Git.
+# app/google-services.json
+
+# Generated logs
+*.log
+hs_err_pid*

@@ -1,0 +1,116 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['userId', 'fullName', 'university', 'email', 'createdAt']) && newData.child('userId').val() === $uid && newData.child('fullName').isString() && newData.child('fullName').val().length >= 2 && newData.child('fullName').val().length <= 100 && newData.child('university').isString() && newData.child('university').val().length >= 2 && newData.child('university').val().length <= 120 && newData.child('email').isString() && newData.child('email').val().length <= 150 && newData.child('createdAt').isNumber() && (!data.exists() || newData.child('createdAt').val() === data.child('createdAt').val())",
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length <= 25"
+        },
+        "profileImageUrl": {
+          ".validate": "newData.isString() && newData.val().length <= 1000"
+        },
+        "userId": {
+          ".validate": "newData.val() === $uid"
+        },
+        "fullName": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 100"
+        },
+        "university": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 120"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 150"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "publicUsers": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['userId', 'fullName', 'university']) && newData.child('userId').val() === $uid && newData.child('fullName').isString() && newData.child('fullName').val().length >= 2 && newData.child('fullName').val().length <= 100 && newData.child('university').isString() && newData.child('university').val().length >= 2 && newData.child('university').val().length <= 120",
+        "profileImageUrl": {
+          ".validate": "newData.isString() && newData.val().length <= 1000"
+        },
+        "userId": {
+          ".validate": "newData.val() === $uid"
+        },
+        "fullName": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 100"
+        },
+        "university": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 120"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "reports": {
+      ".read": "auth != null",
+      ".indexOn": ["userId", "createdAt", "category", "reportType", "status"],
+      "$reportId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid) || (data.exists() && data.child('userId').val() === auth.uid && (!newData.exists() || newData.child('userId').val() === auth.uid)))",
+        ".validate": "newData.hasChildren(['reportId', 'userId', 'posterName', 'title', 'description', 'category', 'reportType', 'location', 'eventDate', 'status', 'contactPreference', 'createdAt', 'updatedAt']) && newData.child('reportId').val() === $reportId && (!data.exists() || (newData.child('userId').val() === data.child('userId').val() && newData.child('createdAt').val() === data.child('createdAt').val()))",
+        "reportId": {
+          ".validate": "newData.isString() && newData.val() === $reportId"
+        },
+        "userId": {
+          ".validate": "newData.isString() && newData.val() === auth.uid && (!data.exists() || newData.val() === data.val())"
+        },
+        "posterName": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+        },
+        "title": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 100"
+        },
+        "description": {
+          ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 1500"
+        },
+        "category": {
+          ".validate": "newData.val() === 'Electronics' || newData.val() === 'ID Cards' || newData.val() === 'Bags' || newData.val() === 'Books' || newData.val() === 'Keys' || newData.val() === 'Wallets' || newData.val() === 'Clothing' || newData.val() === 'Others'"
+        },
+        "reportType": {
+          ".validate": "newData.val() === 'LOST' || newData.val() === 'FOUND'"
+        },
+        "location": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 150"
+        },
+        "eventDate": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "imageUrl": {
+          ".validate": "newData.isString() && newData.val().length <= 1000"
+        },
+        "status": {
+          ".validate": "newData.val() === 'ACTIVE' || newData.val() === 'RESOLVED'"
+        },
+        "contactPreference": {
+          ".validate": "newData.val() === 'NONE' || newData.val() === 'PHONE' || newData.val() === 'EMAIL' || newData.val() === 'BOTH'"
+        },
+        "contactPhone": {
+          ".validate": "newData.isString() && newData.val().length <= 25 && ((newData.parent().child('contactPreference').val() === 'PHONE' || newData.parent().child('contactPreference').val() === 'BOTH') || newData.val().length === 0)"
+        },
+        "contactEmail": {
+          ".validate": "newData.isString() && newData.val().length <= 150 && ((newData.parent().child('contactPreference').val() === 'EMAIL' || newData.parent().child('contactPreference').val() === 'BOTH') || newData.val().length === 0)"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber() && newData.val() >= newData.parent().child('createdAt').val()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

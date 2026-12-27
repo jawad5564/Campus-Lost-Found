@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Location pin combined with magnifying glass motif -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,26C41.3,26 31,36.1 31,48.6C31,63.7 50.6,80.1 52.8,81.9C53.5,82.5 54.5,82.5 55.2,81.9C57.4,80.1 77,63.7 77,48.6C77,36.1 66.7,26 54,26Z" />
+    <!-- Inner search glass circle -->
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M51.5,38.5A9.5,9.5 0,1 0,51.5 57.5A9.5,9.5 0,1 0,51.5 38.5Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M51.5,42A6,6 0,1 0,51.5 54A6,6 0,1 0,51.5 42Z" />
+    <!-- Search handle -->
+    <path
+        android:strokeColor="#2563EB"
+        android:strokeWidth="3.8"
+        android:strokeLineCap="round"
+        android:pathData="M58.4,55.4L64.5,61.5" />
+    <!-- Accent dot (green found spark) -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M67.5,34.5A4,4 0,1 0,67.5 42.5A4,4 0,1 0,67.5 34.5Z" />
+</vector>

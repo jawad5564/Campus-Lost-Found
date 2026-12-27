@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand Palette -->
+    <color name="primary">#2563EB</color>
+    <color name="primary_dark">#1D4ED8</color>
+    <color name="primary_container">#DBEAFE</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="on_primary_container">#1E3A8A</color>
+
+    <color name="secondary">#0F172A</color>
+    <color name="secondary_container">#E2E8F0</color>
+    <color name="on_secondary">#FFFFFF</color>
+    <color name="on_secondary_container">#1E293B</color>
+
+    <color name="accent">#10B981</color>
+    <color name="accent_container">#D1FAE5</color>
+    <color name="on_accent">#FFFFFF</color>
+
+    <!-- Surfaces & Text (Light) -->
+    <color name="background">#F8FAFC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#F1F5F9</color>
+    <color name="surface_elevated">#FFFFFF</color>
+    <color name="outline">#CBD5E1</color>
+    <color name="divider">#E2E8F0</color>
+
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="text_muted">#64748B</color>
+
+    <!-- Semantic & Status Colors -->
+    <color name="error">#EF4444</color>
+    <color name="error_container">#FEE2E2</color>
+    <color name="on_error">#FFFFFF</color>
+
+    <color name="lost_color">#EA580C</color>
+    <color name="lost_bg">#FFEDD5</color>
+    <color name="found_color">#059669</color>
+    <color name="found_bg">#D1FAE5</color>
+    <color name="resolved_color">#2563EB</color>
+    <color name="resolved_bg">#DBEAFE</color>
+    <color name="warning_color">#D97706</color>
+    <color name="warning_bg">#FEF3C7</color>
+
+    <!-- Splash -->
+    <color name="splash_bg">#2563EB</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+
+    <!-- Stats Cards -->
+    <color name="stat_lost_bg">#FFF7ED</color>
+    <color name="stat_found_bg">#ECFDF5</color>
+    <color name="stat_resolved_bg">#EFF6FF</color>
+
+    <!-- Hero Gradient -->
+    <color name="hero_start">#1D4ED8</color>
+    <color name="hero_end">#2563EB</color>
+    <color name="nav_active_indicator">#DBEAFE</color>
+</resources>
