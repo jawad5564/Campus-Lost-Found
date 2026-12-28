@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "858815816597",
+    "firebase_url": "https://campus-find-aa40f-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "campus-find-aa40f",
+    "storage_bucket": "campus-find-aa40f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:858815816597:android:a11bef325adcbe8d430c9c",
+        "android_client_info": {
+          "package_name": "com.campusfind.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXOVBjopmZ4iX3wItLjg4dKhrN28Y9pdU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
