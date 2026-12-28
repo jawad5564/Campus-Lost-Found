@@ -326,20 +326,19 @@ public class AddReportActivity extends AppCompatActivity {
         setSubmitting(true, selectedImageUri != null);
 
         if (selectedImageUri != null) {
-            reportRepository.uploadReportImage(uid, reportId, selectedImageUri,
+            reportRepository.prepareReportImage(selectedImageUri,
                     new ReportRepository.UploadCallback() {
                         @Override
-                        public void onSuccess(String downloadUrl) {
+                        public void onSuccess(String imageData) {
                             saveReportRecord(reportId, uid, title, description, category,
-                                    reportType, location, downloadUrl, contactPhone, contactEmail, now);
+                                    reportType, location, imageData, contactPhone, contactEmail, now);
                         }
 
                         @Override
                         public void onError(String message) {
                             setSubmitting(false, false);
                             Snackbar.make(form.getRoot(),
-                                    getString(R.string.error_storage_upload) + " (" + message + ")",
-                                    Snackbar.LENGTH_LONG).show();
+                                    message, Snackbar.LENGTH_LONG).show();
                         }
                     });
         } else {
@@ -350,7 +349,7 @@ public class AddReportActivity extends AppCompatActivity {
 
     private void saveReportRecord(String reportId, String uid, String title, String description,
                                   String category, String reportType, String location,
-                                  String imageUrl, String contactPhone, String contactEmail, long now) {
+                                  String imageData, String contactPhone, String contactEmail, long now) {
         form.tvUploadStatus.setVisibility(View.GONE);
         ReportModel report = new ReportModel(
                 reportId,
@@ -362,7 +361,7 @@ public class AddReportActivity extends AppCompatActivity {
                 reportType,
                 location,
                 selectedDateMillis,
-                imageUrl,
+                imageData,
                 Constants.STATUS_ACTIVE,
                 selectedContactPref,
                 contactPhone,

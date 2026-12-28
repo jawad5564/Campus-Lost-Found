@@ -241,11 +241,13 @@ public class EditReportActivity extends AppCompatActivity {
         form.etContactEmail.setText(report.getContactEmail());
         updateContactFieldsVisibility();
 
-        if (!report.getImageUrl().isEmpty()) {
+        String reportImageSource = ImageUtils.getReportImageSource(
+                report.getImageData(), report.getImageUrl());
+        if (!reportImageSource.isEmpty()) {
             form.layoutPhotoPlaceholder.setVisibility(View.GONE);
             form.ivReportPreview.setVisibility(View.VISIBLE);
             form.btnRemovePhoto.setVisibility(View.VISIBLE);
-            Glide.with(this).load(report.getImageUrl()).centerCrop().into(form.ivReportPreview);
+            Glide.with(this).load(reportImageSource).centerCrop().into(form.ivReportPreview);
         }
     }
 
@@ -367,35 +369,36 @@ public class EditReportActivity extends AppCompatActivity {
         setSubmitting(true, newImageUri != null);
 
         if (newImageUri != null) {
-            reportRepository.uploadReportImage(
-                    authRepository.getCurrentUserId(),
-                    reportId,
+            reportRepository.prepareReportImage(
                     newImageUri,
                     new ReportRepository.UploadCallback() {
                         @Override
-                        public void onSuccess(String downloadUrl) {
+                        public void onSuccess(String imageData) {
+                            existingReport.setImageData(imageData);
+                            existingReport.setImageUrl("");
                             persistChanges(title, description, category, reportType, status,
-                                    location, downloadUrl, contactPhone, contactEmail);
+                                    location, contactPhone, contactEmail);
                         }
 
                         @Override
                         public void onError(String message) {
                             setSubmitting(false, false);
-                            Snackbar.make(form.getRoot(),
-                                    getString(R.string.error_storage_upload) + " (" + message + ")",
-                                    Snackbar.LENGTH_LONG).show();
+                            Snackbar.make(form.getRoot(), message, Snackbar.LENGTH_LONG).show();
                         }
                     });
         } else {
-            String imageUrl = removeExistingImage ? "" : existingReport.getImageUrl();
+            if (removeExistingImage) {
+                existingReport.setImageData("");
+                existingReport.setImageUrl("");
+            }
             persistChanges(title, description, category, reportType, status,
-                    location, imageUrl, contactPhone, contactEmail);
+                    location, contactPhone, contactEmail);
         }
     }
 
     private void persistChanges(String title, String description, String category,
                                 String reportType, String status, String location,
-                                String imageUrl, String contactPhone, String contactEmail) {
+                                String contactPhone, String contactEmail) {
         form.tvUploadStatus.setVisibility(View.GONE);
 
         existingReport.setTitle(title);
@@ -405,7 +408,6 @@ public class EditReportActivity extends AppCompatActivity {
         existingReport.setStatus(status);
         existingReport.setLocation(location);
         existingReport.setEventDate(selectedDateMillis);
-        existingReport.setImageUrl(imageUrl);
         existingReport.setContactPreference(selectedContactPref);
         existingReport.setContactPhone(contactPhone);
         existingReport.setContactEmail(contactEmail);

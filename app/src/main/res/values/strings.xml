@@ -35,7 +35,7 @@
 
     <!-- Firebase Not Configured Banner -->
     <string name="firebase_not_configured_title">Firebase Setup Required</string>
-    <string name="firebase_not_configured_msg">Add your Firebase project\'s google-services.json file to app/ and enable Auth, Realtime Database, and Storage to activate live data.</string>
+    <string name="firebase_not_configured_msg">Add your Firebase project\'s google-services.json file to app/ and enable Authentication and Realtime Database to activate live reports. Storage is used for profile photos.</string>
 
     <!-- Home & Explore -->
     <string name="greeting_default">Hello, Student</string>
@@ -175,4 +175,21 @@
     <string name="error_image_failed">Could not process selected image. Please try another photo.</string>
     <string name="error_storage_upload">Photo upload failed. Check your Firebase Storage setup and internet connection.</string>
     <string name="error_no_accelerometer">No accelerometer sensor detected on this device.</string>
+
+    <!-- Comments & Direct Messaging -->
+    <string name="comments_section_title">Comments</string>
+    <string name="hint_write_comment">Add a comment or lead…</string>
+    <string name="empty_comments">No comments yet. Share a helpful update or question.</string>
+    <string name="delete_comment_title">Delete Comment?</string>
+    <string name="delete_comment_message">This comment will be permanently removed.</string>
+    <string name="comment_deleted">Comment deleted.</string>
+    <string name="btn_message_poster">Message Poster</string>
+    <string name="messages_title">Messages</string>
+    <string name="chat_title_default">Chat</string>
+    <string name="hint_write_message">Write a message…</string>
+    <string name="btn_send">Send</string>
+    <string name="empty_messages_title">No messages yet</string>
+    <string name="empty_messages_subtitle">Open any report and tap Message Poster to start a private conversation.</string>
+    <string name="empty_chat_hint">Start the conversation below to coordinate returning or claiming this item.</string>
+    <string name="chat_about_format">Re: %1$s</string>
 </resources>

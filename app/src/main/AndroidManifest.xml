@@ -116,6 +116,18 @@
             android:exported="false"
             android:parentActivityName=".activities.SettingsActivity" />
 
+        <!-- Direct Messaging Screens -->
+        <activity
+            android:name=".activities.MessagesActivity"
+            android:exported="false"
+            android:parentActivityName=".activities.MainActivity" />
+
+        <activity
+            android:name=".activities.ChatActivity"
+            android:exported="false"
+            android:parentActivityName=".activities.MessagesActivity"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Secure FileProvider for camera photo capture -->
         <provider
             android:name="androidx.core.content.FileProvider"

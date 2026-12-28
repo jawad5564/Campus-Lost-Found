@@ -14,6 +14,7 @@ import com.bumptech.glide.Glide;
 import com.campusfind.app.R;
 import com.campusfind.app.activities.EditProfileActivity;
 import com.campusfind.app.activities.MainActivity;
+import com.campusfind.app.activities.MessagesActivity;
 import com.campusfind.app.activities.SettingsActivity;
 import com.campusfind.app.databinding.FragmentProfileBinding;
 import com.campusfind.app.models.ReportModel;
@@ -63,6 +64,9 @@ public class ProfileFragment extends Fragment {
         currentUid = authRepository.getCurrentUserId();
 
         binding.tvProfileEmail.setText(authRepository.getCurrentUserEmail());
+
+        binding.rowMessages.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), MessagesActivity.class)));
 
         View.OnClickListener openEdit = v ->
                 startActivity(new Intent(requireContext(), EditProfileActivity.class));

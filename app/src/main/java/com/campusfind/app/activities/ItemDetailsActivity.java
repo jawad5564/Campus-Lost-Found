@@ -8,21 +8,29 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.bumptech.glide.Glide;
 import com.campusfind.app.R;
+import com.campusfind.app.adapters.CommentAdapter;
 import com.campusfind.app.databinding.ActivityItemDetailsBinding;
+import com.campusfind.app.models.CommentModel;
 import com.campusfind.app.models.PublicUserModel;
 import com.campusfind.app.models.ReportModel;
+import com.campusfind.app.models.UserModel;
 import com.campusfind.app.repositories.AuthRepository;
+import com.campusfind.app.repositories.CommentRepository;
 import com.campusfind.app.repositories.ReportRepository;
 import com.campusfind.app.repositories.UserRepository;
 import com.campusfind.app.utils.Constants;
 import com.campusfind.app.utils.DateUtils;
+import com.campusfind.app.utils.ImageUtils;
 import com.campusfind.app.utils.IntentUtils;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.database.ValueEventListener;
+
+import java.util.List;
 
 /**
  * Displays full details for a single Lost/Found report with live Firebase updates,
@@ -35,11 +43,18 @@ public class ItemDetailsActivity extends AppCompatActivity {
     private AuthRepository authRepository;
     private ReportRepository reportRepository;
     private UserRepository userRepository;
+    private CommentRepository commentRepository;
+    private CommentAdapter commentAdapter;
 
     private String reportId = "";
     private ReportModel currentReport;
     private ValueEventListener reportListener;
+    private ValueEventListener commentsListener;
     private boolean posterProfileLoaded = false;
+    private String posterDisplayName = "Campus Student";
+    private String posterAvatarUrl = "";
+    private String currentUserName = "Campus Student";
+    private boolean isPostingComment = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,6 +65,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
         authRepository = new AuthRepository(this);
         reportRepository = new ReportRepository(this);
         userRepository = new UserRepository(this);
+        commentRepository = new CommentRepository(this);
 
         binding.toolbar.setNavigationOnClickListener(v -> finish());
 
@@ -59,6 +75,11 @@ public class ItemDetailsActivity extends AppCompatActivity {
             return;
         }
 
+        commentAdapter = new CommentAdapter(authRepository.getCurrentUserId(), this::confirmDeleteComment);
+        binding.rvComments.setLayoutManager(new LinearLayoutManager(this));
+        binding.rvComments.setAdapter(commentAdapter);
+
+        loadCurrentUserName();
         setupActions();
     }
 
@@ -68,6 +89,25 @@ public class ItemDetailsActivity extends AppCompatActivity {
                 IntentUtils.shareReport(this, currentReport);
             }
         });
+
+        binding.btnMessagePoster.setOnClickListener(v -> {
+            if (currentReport == null || isOwner()) {
+                return;
+            }
+            if (!authRepository.isLoggedIn()) {
+                Snackbar.make(binding.detailsCoordinator, "Please sign in to send messages.", Snackbar.LENGTH_SHORT).show();
+                return;
+            }
+            Intent intent = new Intent(this, ChatActivity.class);
+            intent.putExtra(Constants.EXTRA_OTHER_USER_ID, currentReport.getUserId());
+            intent.putExtra(Constants.EXTRA_OTHER_USER_NAME, posterDisplayName);
+            intent.putExtra(Constants.EXTRA_OTHER_USER_AVATAR, posterAvatarUrl);
+            intent.putExtra(Constants.EXTRA_REPORT_ID, reportId);
+            intent.putExtra(Constants.EXTRA_REPORT_TITLE, currentReport.getTitle());
+            startActivity(intent);
+        });
+
+        binding.btnPostComment.setOnClickListener(v -> submitComment());
 
         binding.btnCallPoster.setOnClickListener(v -> {
             if (currentReport != null) {
@@ -130,10 +170,12 @@ public class ItemDetailsActivity extends AppCompatActivity {
         binding.scrollDetails.setVisibility(View.VISIBLE);
 
         // Hero image
-        if (!report.getImageUrl().isEmpty()) {
+        String reportImageSource = ImageUtils.getReportImageSource(
+                report.getImageData(), report.getImageUrl());
+        if (!reportImageSource.isEmpty()) {
             binding.ivDetailImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
             Glide.with(this)
-                    .load(report.getImageUrl())
+                    .load(reportImageSource)
                     .centerCrop()
                     .placeholder(R.drawable.ic_image_placeholder)
                     .error(R.drawable.ic_image_placeholder)
@@ -170,7 +212,8 @@ public class ItemDetailsActivity extends AppCompatActivity {
         binding.tvDetailLocation.setText(report.getLocation());
         binding.tvDetailEventDate.setText(DateUtils.formatDate(report.getEventDate()));
         binding.tvDetailDescription.setText(report.getDescription());
-        binding.tvDetailPosterName.setText(getString(R.string.posted_by_format, report.getPosterName()));
+        posterDisplayName = report.getPosterName();
+        binding.tvDetailPosterName.setText(getString(R.string.posted_by_format, posterDisplayName));
 
         // Load public-safe poster info (name, university, avatar only)
         if (!posterProfileLoaded && !report.getUserId().isEmpty()) {
@@ -179,13 +222,15 @@ public class ItemDetailsActivity extends AppCompatActivity {
                 @Override
                 public void onSuccess(PublicUserModel user) {
                     if (!user.getFullName().isEmpty()) {
+                        posterDisplayName = user.getFullName();
                         binding.tvDetailPosterName.setText(
-                                getString(R.string.posted_by_format, user.getFullName()));
+                                getString(R.string.posted_by_format, posterDisplayName));
                     }
+                    posterAvatarUrl = user.getProfileImageUrl();
                     binding.tvDetailPosterUniversity.setText(user.getUniversity());
-                    if (!user.getProfileImageUrl().isEmpty()) {
+                    if (!posterAvatarUrl.isEmpty()) {
                         Glide.with(ItemDetailsActivity.this)
-                                .load(user.getProfileImageUrl())
+                                .load(posterAvatarUrl)
                                 .centerCrop()
                                 .placeholder(R.drawable.ic_person_placeholder)
                                 .into(binding.ivPosterAvatar);
@@ -198,6 +243,10 @@ public class ItemDetailsActivity extends AppCompatActivity {
                 }
             });
         }
+
+        // In-app Message button visible to non-owners so students can always contact privately
+        binding.btnMessagePoster.setVisibility(!isOwner() && !report.getUserId().isEmpty()
+                ? View.VISIBLE : View.GONE);
 
         // Privacy-respecting contact buttons
         String pref = report.getContactPreference();
@@ -254,6 +303,83 @@ public class ItemDetailsActivity extends AppCompatActivity {
                 && currentUid.equals(currentReport.getUserId());
     }
 
+    private void loadCurrentUserName() {
+        String uid = authRepository.getCurrentUserId();
+        if (uid.isEmpty()) {
+            return;
+        }
+        userRepository.getUserProfileOnce(uid, new UserRepository.UserCallback() {
+            @Override
+            public void onSuccess(UserModel user) {
+                if (!user.getFullName().isEmpty()) {
+                    currentUserName = user.getFullName();
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                // Keep default.
+            }
+        });
+    }
+
+    private void submitComment() {
+        if (isPostingComment) {
+            return;
+        }
+        String uid = authRepository.getCurrentUserId();
+        if (uid.isEmpty()) {
+            Snackbar.make(binding.detailsCoordinator, "Please sign in to post a comment.", Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+        String text = binding.etCommentInput.getText() != null
+                ? binding.etCommentInput.getText().toString().trim() : "";
+        if (text.isEmpty()) {
+            return;
+        }
+        isPostingComment = true;
+        binding.btnPostComment.setEnabled(false);
+
+        commentRepository.addComment(reportId, uid, currentUserName, text,
+                new CommentRepository.SimpleCallback() {
+                    @Override
+                    public void onSuccess() {
+                        isPostingComment = false;
+                        binding.btnPostComment.setEnabled(true);
+                        binding.etCommentInput.setText("");
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        isPostingComment = false;
+                        binding.btnPostComment.setEnabled(true);
+                        Snackbar.make(binding.detailsCoordinator, message, Snackbar.LENGTH_LONG).show();
+                    }
+                });
+    }
+
+    private void confirmDeleteComment(CommentModel comment) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.delete_comment_title)
+                .setMessage(R.string.delete_comment_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.btn_delete, (dialog, which) ->
+                        commentRepository.deleteComment(reportId, comment.getCommentId(),
+                                new CommentRepository.SimpleCallback() {
+                                    @Override
+                                    public void onSuccess() {
+                                        Snackbar.make(binding.detailsCoordinator,
+                                                R.string.comment_deleted, Snackbar.LENGTH_SHORT).show();
+                                    }
+
+                                    @Override
+                                    public void onError(String message) {
+                                        Snackbar.make(binding.detailsCoordinator, message, Snackbar.LENGTH_LONG).show();
+                                    }
+                                }))
+                .show();
+    }
+
     @Override
     protected void onStart() {
         super.onStart();
@@ -277,6 +403,22 @@ public class ItemDetailsActivity extends AppCompatActivity {
                             Snackbar.make(binding.detailsCoordinator, message, Snackbar.LENGTH_LONG).show();
                         }
                     });
+
+            commentsListener = commentRepository.observeComments(reportId,
+                    new CommentRepository.CommentListCallback() {
+                        @Override
+                        public void onSuccess(List<CommentModel> comments) {
+                            commentAdapter.submitList(comments);
+                            binding.tvCommentCount.setText(String.valueOf(comments.size()));
+                            binding.tvNoComments.setVisibility(
+                                    comments.isEmpty() ? View.VISIBLE : View.GONE);
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            // Keep empty state quiet if rules aren't updated yet.
+                        }
+                    });
         }
     }
 
@@ -286,6 +428,10 @@ public class ItemDetailsActivity extends AppCompatActivity {
         if (reportListener != null) {
             reportRepository.detachReportListener(reportId, reportListener);
             reportListener = null;
+        }
+        if (commentsListener != null) {
+            commentRepository.detachListener(reportId, commentsListener);
+            commentsListener = null;
         }
     }
 }

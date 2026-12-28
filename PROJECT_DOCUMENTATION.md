@@ -63,7 +63,7 @@ flowchart TD
 ```
 
 - **UI Layer** handles rendering, user input, dialogs, Snackbars/Toasts, and lifecycle-aware listener registration.
-- **Repository Layer** isolates Firebase SDK calls, maps errors to friendly messages, and compresses/uploads images on a background thread (`ExecutorService`).
+- **Repository Layer** isolates Firebase SDK calls, maps errors to friendly messages, and compresses/Base64-encodes report images on a background thread (`ExecutorService`).
 - **Model Layer** contains POJOs with required empty constructors and getters/setters for Firebase serialization.
 - **Utility Layer** provides reusable helpers for validation, dates, preferences, accelerometer detection, safe implicit Intents, and image processing.
 
@@ -105,7 +105,8 @@ flowchart TD
       "reportType": "LOST | FOUND",
       "location": "string (2..150)",
       "eventDate": "number (> 0)",
-      "imageUrl": "string (<=1000)",
+      "imageData": "Base64 JPEG data URI (<=700000 characters)",
+      "imageUrl": "legacy Firebase Storage URL (<=1000)",
       "status": "ACTIVE | RESOLVED",
       "contactPreference": "NONE | PHONE | EMAIL | BOTH",
       "contactPhone": "string (empty unless PHONE/BOTH)",
@@ -121,8 +122,8 @@ Indexes configured on `/reports`: `userId`, `createdAt`, `category`, `reportType
 
 ### Firebase Storage (`storage.rules`)
 
-- `report_images/{userId}/{reportId}.jpg` — Authenticated read; owner-only write; `< 5 MB`; `image/*`.
 - `profile_images/{userId}/avatar.jpg` — Authenticated read; owner-only write; `< 5 MB`; `image/*`.
+- Older reports may still reference images stored under `report_images/`; newly created report photos are stored in Realtime Database.
 
 ---
 
@@ -137,10 +138,10 @@ Indexes configured on `/reports`: `userId`, `createdAt`, `category`, `reportType
 | **RecyclerView + DiffUtil + ViewHolder** | Scrolling lists on Home, Explore, My Reports | ListView + ArrayAdapter, ScrollView | Recycles off-screen rows for smooth performance and `DiffUtil` animates real-time Firebase updates cleanly without full reloads. |
 | **Firebase Authentication** | Email/password signup, login, persistent session, forgot password | Custom REST backend, SQLite local login, Phone OTP | Managed, secure, requires zero custom server maintenance, integrates directly with Realtime Database and Storage security rules. |
 | **Firebase Realtime Database** | Live synced JSON data for users and reports with offline persistence | Cloud Firestore, SQLite, Room | Simple tree structure with `.indexOn` queries, low-latency real-time `ValueEventListener`, and built-in offline cache. |
-| **Firebase Storage** | Cross-device hosting for item photos and profile avatars | Base64 in RTDB, local file paths, Imgur API | Stores compressed JPEGs outside the JSON tree so lists stay fast, images work across devices, and access is secured by owner rules. |
+| **Firebase Storage** | Cross-device hosting for profile avatars and legacy report photos | Base64 in RTDB, local file paths, Imgur API | Keeps profile images outside the JSON tree; new report photos use Base64 in Realtime Database to avoid report-photo Storage uploads. |
 | **ActivityResultContracts (PickVisualMedia + TakePicture) + FileProvider** | Gallery picking and camera photo capture | Legacy `startActivityForResult`, CameraX | Modern non-deprecated Android API; Photo Picker avoids broad storage permissions and `FileProvider` securely shares camera URIs. |
 | **Glide** | Async remote image loading and caching in lists/details | Picasso, Coil, manual HttpURLConnection | Handles disk/memory caching, placeholders, error fallbacks, and Activity/Fragment lifecycle cancellation automatically. |
-| **ExifInterface + Bitmap Compression** | Fix camera photo rotation and shrink images before upload | Uploading raw photos | Prevents sideways photos and keeps uploads fast (`<= ~450 KB`) well below Storage's 5 MB rule cap. |
+| **ExifInterface + Bitmap Compression** | Fix camera photo rotation and shrink images before Base64 encoding | Uploading raw photos | Prevents sideways photos and caps JPEG bytes at about 450 KB before Base64 expansion (roughly 600 KB in Realtime Database). |
 | **SharedPreferences (`PreferenceManager`)** | Dark mode, shake-to-refresh, local notification toggle, remember email | DataStore, Room, SQLite | Ideal lightweight key-value API for simple boolean/string settings without database overhead. |
 | **SensorManager + SensorEventListener (Accelerometer)** | Shake-to-refresh on Home and Explore | Manual pull-to-refresh only | Delivers the required hardware sensor feature practically with g-force threshold, 1.8 s cooldown, and graceful missing-sensor handling. |
 | **MaterialAlertDialogBuilder & PopupMenu** | Delete confirmation, logout confirmation, forgot password, My Reports actions | Separate confirmation Activities | Keeps users in context and prevents accidental destructive actions with minimal navigation overhead. |

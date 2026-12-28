@@ -15,7 +15,8 @@ public class ReportModel {
     private String reportType;        // "LOST" or "FOUND"
     private String location;
     private long eventDate;           // Epoch millis when lost or found
-    private String imageUrl;          // Firebase Storage download URL (or "")
+    private String imageData;         // Base64 JPEG data URI, or "" when no photo
+    private String imageUrl;          // Legacy Firebase Storage URL for existing reports
     private String status;            // "ACTIVE" or "RESOLVED"
     private String contactPreference; // "NONE", "PHONE", "EMAIL", "BOTH"
     private String contactPhone;      // "" unless preference is PHONE or BOTH
@@ -30,7 +31,7 @@ public class ReportModel {
     public ReportModel(String reportId, String userId, String posterName,
                        String title, String description, String category,
                        String reportType, String location, long eventDate,
-                       String imageUrl, String status, String contactPreference,
+                       String imageData, String status, String contactPreference,
                        String contactPhone, String contactEmail,
                        long createdAt, long updatedAt) {
         this.reportId = reportId;
@@ -42,7 +43,8 @@ public class ReportModel {
         this.reportType = reportType;
         this.location = location;
         this.eventDate = eventDate;
-        this.imageUrl = imageUrl;
+        this.imageData = imageData;
+        this.imageUrl = "";
         this.status = status;
         this.contactPreference = contactPreference;
         this.contactPhone = contactPhone;
@@ -129,6 +131,14 @@ public class ReportModel {
 
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
+    }
+
+    public String getImageData() {
+        return imageData != null ? imageData : "";
+    }
+
+    public void setImageData(String imageData) {
+        this.imageData = imageData;
     }
 
     public String getStatus() {

@@ -89,6 +89,9 @@
         "imageUrl": {
           ".validate": "newData.isString() && newData.val().length <= 1000"
         },
+        "imageData": {
+          ".validate": "newData.isString() && newData.val().length <= 700000"
+        },
         "status": {
           ".validate": "newData.val() === 'ACTIVE' || newData.val() === 'RESOLVED'"
         },
@@ -109,6 +112,62 @@
         },
         "$other": {
           ".validate": false
+        }
+      }
+    },
+    "comments": {
+      "$reportId": {
+        ".read": "auth != null",
+        ".indexOn": ["createdAt"],
+        "$commentId": {
+          ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid) || (data.exists() && data.child('userId').val() === auth.uid && !newData.exists()))",
+          ".validate": "newData.hasChildren(['commentId', 'reportId', 'userId', 'authorName', 'text', 'createdAt']) && newData.child('commentId').val() === $commentId && newData.child('reportId').val() === $reportId && newData.child('userId').val() === auth.uid && newData.child('authorName').isString() && newData.child('authorName').val().length >= 1 && newData.child('authorName').val().length <= 100 && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 500 && newData.child('createdAt').isNumber()",
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "chats": {
+      "$chatId": {
+        ".read": "auth != null && data.child('participants').child(auth.uid).val() === true",
+        "participants": {
+          ".write": "auth != null && !data.exists() && newData.child(auth.uid).val() === true",
+          "$participantUid": {
+            ".validate": "newData.isBoolean() && newData.val() === true"
+          }
+        },
+        "messages": {
+          ".indexOn": ["createdAt"],
+          "$messageId": {
+            ".write": "auth != null && !data.exists() && newData.child('senderId').val() === auth.uid && (data.parent().parent().child('participants').child(auth.uid).val() === true || newData.parent().parent().child('participants').child(auth.uid).val() === true)",
+            ".validate": "newData.hasChildren(['messageId', 'senderId', 'senderName', 'text', 'createdAt']) && newData.child('messageId').val() === $messageId && newData.child('senderId').val() === auth.uid && newData.child('senderName').isString() && newData.child('senderName').val().length >= 1 && newData.child('senderName').val().length <= 100 && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 1000 && newData.child('createdAt').isNumber()",
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "userChats": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".indexOn": ["lastTimestamp"],
+        "$chatId": {
+          ".write": "auth != null && (auth.uid === $uid || newData.child('otherUserId').val() === auth.uid || root.child('chats').child($chatId).child('participants').child(auth.uid).val() === true)",
+          ".validate": "newData.hasChildren(['chatId', 'otherUserId', 'otherUserName', 'lastMessage', 'lastTimestamp', 'unread']) && newData.child('chatId').val() === $chatId && newData.child('otherUserId').isString() && newData.child('otherUserName').isString() && newData.child('lastMessage').isString() && newData.child('lastMessage').val().length <= 1000 && newData.child('lastTimestamp').isNumber() && newData.child('unread').isBoolean()",
+          "otherUserAvatar": {
+            ".validate": "newData.isString() && newData.val().length <= 1000"
+          },
+          "reportId": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "reportTitle": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }

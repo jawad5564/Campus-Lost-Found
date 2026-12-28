@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Base64;
 
 import androidx.annotation.NonNull;
 
@@ -18,7 +19,6 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.Query;
 import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.StorageMetadata;
 import com.google.firebase.storage.StorageReference;
 
 import java.util.ArrayList;
@@ -30,7 +30,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Handles all CRUD operations, real-time queries, and Firebase Storage photo uploads
+ * Handles report CRUD operations and Base64 photo encoding
  * for Campus Find reports (/reports/{reportId}).
  */
 public class ReportRepository {
@@ -47,7 +47,7 @@ public class ReportRepository {
     }
 
     public interface UploadCallback {
-        void onSuccess(String downloadUrl);
+        void onSuccess(String imageData);
         void onError(String message);
     }
 
@@ -265,12 +265,12 @@ public class ReportRepository {
         String reportId = report.getReportId();
         String userId = report.getUserId();
         boolean hadImage = !report.getImageUrl().isEmpty();
+        boolean hadLegacyImage = report.getImageData().isEmpty() && hadImage;
 
         reportsRef.child(reportId)
                 .removeValue()
                 .addOnSuccessListener(unused -> {
-                    // Best-effort cleanup of stored photo so orphaned files aren't left behind.
-                    if (hadImage && reportImagesRef != null && !userId.isEmpty()) {
+                    if (hadLegacyImage && reportImagesRef != null && !userId.isEmpty()) {
                         reportImagesRef.child(userId).child(reportId + ".jpg").delete();
                     }
                     callback.onSuccess();
@@ -280,38 +280,18 @@ public class ReportRepository {
                 ));
     }
 
-    public void uploadReportImage(String userId, String reportId, Uri imageUri, UploadCallback callback) {
-        if (reportImagesRef == null) {
-            callback.onError("Firebase Storage is not configured yet.");
-            return;
-        }
-        if (!FirebaseUtils.isNetworkAvailable(appContext)) {
-            callback.onError("No internet connection. Please connect and try again.");
-            return;
-        }
+    public void prepareReportImage(Uri imageUri, UploadCallback callback) {
         executor.execute(() -> {
             try {
                 byte[] jpegBytes = ImageUtils.compressImage(appContext, imageUri);
-                StorageReference ref = reportImagesRef.child(userId).child(reportId + ".jpg");
-                StorageMetadata metadata = new StorageMetadata.Builder()
-                        .setContentType("image/jpeg")
-                        .build();
-
-                ref.putBytes(jpegBytes, metadata)
-                        .continueWithTask(task -> {
-                            if (!task.isSuccessful() && task.getException() != null) {
-                                throw task.getException();
-                            }
-                            return ref.getDownloadUrl();
-                        })
-                        .addOnSuccessListener(uri -> mainHandler.post(() -> callback.onSuccess(uri.toString())))
-                        .addOnFailureListener(e -> mainHandler.post(() -> callback.onError(
-                                e.getMessage() != null
-                                        ? e.getMessage()
-                                        : "Photo upload failed. Check Firebase Storage setup."
-                        )));
+                String imageData = "data:image/jpeg;base64,"
+                        + Base64.encodeToString(jpegBytes, Base64.NO_WRAP);
+                mainHandler.post(() -> callback.onSuccess(imageData));
             } catch (Exception e) {
-                mainHandler.post(() -> callback.onError("Could not process selected photo."));
+                String message = e.getMessage() != null
+                        ? "Could not process selected photo: " + e.getMessage()
+                        : "Could not process selected photo.";
+                mainHandler.post(() -> callback.onError(message));
             }
         });
     }

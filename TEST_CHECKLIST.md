@@ -17,7 +17,7 @@
 | 7 | Firebase Authentication | Implemented (needs `google-services.json`) | `AuthRepository`, `SplashActivity`, `LoginActivity`, `RegisterActivity`, `SettingsActivity`, `ProfileFragment` | `activity_login.xml`, `activity_register.xml`, `dialog_forgot_password.xml` |
 | 8 | Firebase Realtime Database live updates | Implemented (needs `google-services.json`) | `ReportRepository`, `UserRepository`, `HomeFragment`, `ExploreFragment`, `MyReportsFragment`, `ItemDetailsActivity`, `ProfileFragment` | Feed & Details layouts |
 | 9 | SharedPreferences | Implemented | `PreferenceManager`, `CampusFindApp`, `LoginActivity`, `SettingsActivity`, `MainActivity` | `activity_settings.xml`, `activity_login.xml` |
-| 10 | Camera / Gallery photo | Implemented (needs Firebase Storage) | `ImageUtils`, `AddReportActivity`, `EditReportActivity`, `EditProfileActivity` | `activity_report_form.xml`, `activity_edit_profile.xml`, `res/xml/file_paths.xml` |
+| 10 | Camera / Gallery photo | Report photos use Realtime Database; profile avatars need Firebase Storage | `ImageUtils`, `AddReportActivity`, `EditReportActivity`, `EditProfileActivity` | `activity_report_form.xml`, `activity_edit_profile.xml`, `res/xml/file_paths.xml` |
 | 11 | Accelerometer sensor | Implemented | `ShakeDetector`, `MainActivity`, `SettingsActivity` | `activity_settings.xml`, `fragment_home.xml`, `fragment_explore.xml` |
 | 12 | Implicit Intents (`ACTION_DIAL`, `ACTION_SEND`, `ACTION_SENDTO`, `ACTION_VIEW`) | Implemented | `IntentUtils`, `ItemDetailsActivity`, `SettingsActivity`, `AboutActivity` | `activity_item_details.xml`, `activity_settings.xml`, `activity_about.xml` |
 
@@ -37,12 +37,12 @@
 
 ### Report CRUD & Ownership
 - [ ] Create Lost report without photo -> appears live on Home & Explore.
-- [ ] Create Found report with Gallery photo -> uploads to Storage & renders on second device.
+- [ ] Create Found report with Gallery photo -> saves Base64 JPEG data in Realtime Database and renders on second device.
 - [ ] Create report with Camera photo -> handles permission prompt & cancellation cleanly.
 - [ ] Repeated taps on Publish do NOT create duplicate reports.
 - [ ] Edit own report -> updates title, description, category, location, date, photo, status.
 - [ ] Mark report as Resolved / Reopen -> stats counters update live on Home & Profile.
-- [ ] Delete own report -> confirmation `AlertDialog` appears; deleting removes DB record and Storage image.
+- [ ] Delete own report -> confirmation `AlertDialog` appears and removes the report and its embedded photo data.
 - [ ] Two-account test: Account B cannot see Edit/Delete/Resolve controls on Account A's report and Firebase rules reject forged writes.
 
 ### Search, Filters, Sensor & Preferences

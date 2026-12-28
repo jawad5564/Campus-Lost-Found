@@ -17,11 +17,13 @@ import com.bumptech.glide.Glide;
 import com.campusfind.app.R;
 import com.campusfind.app.activities.ItemDetailsActivity;
 import com.campusfind.app.activities.MainActivity;
+import com.campusfind.app.activities.MessagesActivity;
 import com.campusfind.app.adapters.ReportAdapter;
 import com.campusfind.app.databinding.FragmentHomeBinding;
 import com.campusfind.app.models.ReportModel;
 import com.campusfind.app.models.UserModel;
 import com.campusfind.app.repositories.AuthRepository;
+import com.campusfind.app.repositories.ChatRepository;
 import com.campusfind.app.repositories.ReportRepository;
 import com.campusfind.app.repositories.UserRepository;
 import com.campusfind.app.utils.Constants;
@@ -43,11 +45,13 @@ public class HomeFragment extends Fragment implements MainActivity.RefreshableFr
     private AuthRepository authRepository;
     private UserRepository userRepository;
     private ReportRepository reportRepository;
+    private ChatRepository chatRepository;
     private ReportAdapter adapter;
 
     private Query allReportsQuery;
     private ValueEventListener reportsListener;
     private ValueEventListener userListener;
+    private ValueEventListener unreadListener;
     private String currentUid = "";
 
     @Nullable
@@ -65,6 +69,7 @@ public class HomeFragment extends Fragment implements MainActivity.RefreshableFr
         authRepository = new AuthRepository(requireContext());
         userRepository = new UserRepository(requireContext());
         reportRepository = new ReportRepository(requireContext());
+        chatRepository = new ChatRepository(requireContext());
         currentUid = authRepository.getCurrentUserId();
 
         adapter = new ReportAdapter(this::openReportDetails);
@@ -97,6 +102,9 @@ public class HomeFragment extends Fragment implements MainActivity.RefreshableFr
                 ((MainActivity) getActivity()).navigateToProfileTab();
             }
         });
+
+        binding.btnHomeMessages.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), MessagesActivity.class)));
 
         binding.btnHomeSearchIcon.setOnClickListener(v -> triggerExploreSearch());
 
@@ -163,6 +171,12 @@ public class HomeFragment extends Fragment implements MainActivity.RefreshableFr
                 @Override
                 public void onError(String message) {
                     // Keep default greeting.
+                }
+            });
+
+            unreadListener = chatRepository.observeUnreadCount(currentUid, count -> {
+                if (binding != null && isAdded()) {
+                    binding.viewHomeUnreadDot.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
                 }
             });
         }
@@ -274,6 +288,8 @@ public class HomeFragment extends Fragment implements MainActivity.RefreshableFr
         reportsListener = null;
         userRepository.detachUserListener(currentUid, userListener);
         userListener = null;
+        chatRepository.detachUserThreadsListener(currentUid, unreadListener);
+        unreadListener = null;
     }
 
     @Override

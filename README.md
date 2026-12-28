@@ -25,7 +25,7 @@ Course: **Mobile Application Development Lab (0613-410)**
 - **Explore All Reports** — Real-time Firebase list sorted newest first with live search (title, description, category, location) and Type / Status / Category filter chips.
 - **Complete Report CRUD** — Create (`AddReportActivity`), View (`ItemDetailsActivity`), Edit (`EditReportActivity`), Delete (with confirmation `AlertDialog`), Mark as Resolved / Reopen.
 - **My Reports** — Personal dashboard showing only the current user's posts with quick View / Edit / Resolve / Delete popup menu.
-- **Camera & Gallery Photos** — Capture photos via `FileProvider` + modern Android Photo Picker (`PickVisualMedia`), EXIF rotation fix, compression (`<= ~450 KB`), and upload to Firebase Storage.
+- **Camera & Gallery Photos** — Capture photos via `FileProvider` + Android Photo Picker, compress JPEGs (`<= ~450 KB`), Base64-encode them, and store report photos in Realtime Database.
 - **Shake to Refresh (Accelerometer)** — Uses `SensorManager` + `SensorEventListener` on Home and Explore with cooldown debounce and lifecycle registration.
 - **Privacy by Design** — Splits private profiles (`/users/{uid}`) from public-safe info (`/publicUsers/{uid}`). Contact phone/email are only stored on a report when the poster explicitly opts in.
 - **Implicit Intents** — `ACTION_DIAL` (call poster), `ACTION_SEND` (share report), `ACTION_SENDTO` (email poster), and `ACTION_VIEW` (external docs link), safely verified before launching.
@@ -78,7 +78,7 @@ app/src/main/java/com/campusfind/app/
 ├── repositories/
 │   ├── AuthRepository.java         # FirebaseAuth wrapper & error mapping
 │   ├── UserRepository.java         # User DB reads/writes + avatar upload
-│   └── ReportRepository.java       # Report CRUD, live queries, Storage uploads
+│   └── ReportRepository.java       # Report CRUD, live queries, Base64 photo encoding
 └── utils/
     ├── Constants.java              # Nodes, enums, categories, Intent extras
     ├── DateUtils.java              # Date & relative timestamp formatting
@@ -94,7 +94,7 @@ app/src/main/java/com/campusfind/app/
 
 ## Firebase Setup (Required for Live Backend)
 
-> **Important:** This repository does **not** include credentials or a fabricated `google-services.json`. You must connect your own Firebase project to enable live authentication, database sync, and photo uploads.
+> **Important:** This repository does **not** include a fabricated `google-services.json`. Connect your own Firebase project to enable authentication and database sync. Report photos are stored in Realtime Database; Firebase Storage is still used for profile avatars.
 
 1. Open the [Firebase Console](https://console.firebase.google.com/) and create a new project (e.g., `Campus Find`).
 2. Register an Android app with package name **`com.campusfind.app`**.
@@ -102,8 +102,8 @@ app/src/main/java/com/campusfind/app/
    - `app/build.gradle` automatically applies the `com.google.gms.google-services` plugin once `app/google-services.json` exists.
 4. In Firebase Console, enable:
    - **Authentication** → Sign-in method → **Email/Password**.
-   - **Realtime Database** → Create database → Copy and publish rules from **`database.rules.json`**.
-   - **Storage** → Get Started → Copy and publish rules from **`storage.rules`**.
+   - **Realtime Database** → Create database → Copy and publish rules from **`database.rules.json`**. The `imageData` rule must allow up to 700,000 characters for Base64 JPEG data.
+   - **Storage** → Get Started → Copy and publish rules from **`storage.rules`** (used for profile avatars).
 5. Rebuild the project in Android Studio (`Build → Rebuild Project`) or via Gradle.
 
 ---
@@ -152,4 +152,4 @@ app/build/outputs/apk/debug/app-debug.apk
 - Passwords and auth tokens are **never** stored in `SharedPreferences` or committed to Git.
 - Never commit `.jks` keystores or Firebase Admin SDK service-account JSON files.
 - `database.rules.json` enforces ownership, immutable `userId`/`createdAt`, category/status allowlists, and prevents private contact fields from being written unless explicitly permitted.
-- `storage.rules` limits uploads to authenticated owners, `image/*` content types, and `< 5 MB`.
+- Report JPEGs are Base64-encoded into Realtime Database records (up to about 600 KB per image). Profile avatars still use Firebase Storage, whose rules limit uploads to authenticated owners, `image/*` content types, and `< 5 MB`.

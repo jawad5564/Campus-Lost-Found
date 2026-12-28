@@ -29,6 +29,13 @@ public final class ImageUtils {
     private ImageUtils() {
     }
 
+    public static String getReportImageSource(String imageData, String legacyImageUrl) {
+        if (imageData != null && !imageData.isEmpty()) {
+            return imageData;
+        }
+        return legacyImageUrl != null ? legacyImageUrl : "";
+    }
+
     /**
      * Creates a temporary JPEG file inside cache/camera_photos/ and returns a secure
      * content:// Uri backed by FileProvider.
@@ -100,6 +107,9 @@ public final class ImageUtils {
 
         byte[] result = baos.toByteArray();
         scaled.recycle();
+        if (result.length > MAX_BYTES) {
+            throw new IOException("Compressed photo exceeds the size limit.");
+        }
         return result;
     }
 

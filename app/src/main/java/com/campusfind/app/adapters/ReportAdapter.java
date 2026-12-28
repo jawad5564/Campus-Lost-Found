@@ -15,6 +15,7 @@ import com.bumptech.glide.Glide;
 import com.campusfind.app.R;
 import com.campusfind.app.models.ReportModel;
 import com.campusfind.app.utils.DateUtils;
+import com.campusfind.app.utils.ImageUtils;
 import com.google.android.material.imageview.ShapeableImageView;
 
 import java.util.ArrayList;
@@ -80,6 +81,7 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
                         && Objects.equals(a.getLocation(), b.getLocation())
                         && Objects.equals(a.getCategory(), b.getCategory())
                         && Objects.equals(a.getReportType(), b.getReportType())
+                        && Objects.equals(a.getImageData(), b.getImageData())
                         && Objects.equals(a.getImageUrl(), b.getImageUrl());
             }
         });
@@ -163,10 +165,12 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
             }
 
             // Remote image via Glide with clean placeholder fallback
-            if (!report.getImageUrl().isEmpty()) {
+            String imageSource = ImageUtils.getReportImageSource(
+                    report.getImageData(), report.getImageUrl());
+            if (!imageSource.isEmpty()) {
                 ivThumb.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
                 Glide.with(ivThumb.getContext())
-                        .load(report.getImageUrl())
+                        .load(imageSource)
                         .centerCrop()
                         .placeholder(R.drawable.ic_image_placeholder)
                         .error(R.drawable.ic_image_placeholder)
