@@ -130,17 +130,17 @@
     },
     "chats": {
       "$chatId": {
-        ".read": "auth != null && data.child('participants').child(auth.uid).val() === true",
+        ".read": "auth != null && ($chatId.beginsWith(auth.uid + '_') || $chatId.contains('_' + auth.uid + '_'))",
         "participants": {
-          ".write": "auth != null && ((!data.exists() && newData.child(auth.uid).val() === true) || (data.exists() && data.child(auth.uid).val() === true))",
+          ".write": "auth != null && ($chatId.beginsWith(auth.uid + '_') || $chatId.contains('_' + auth.uid + '_'))",
           "$participantUid": {
-            ".validate": "newData.isBoolean() && newData.val() === true && (!data.parent().exists() || data.val() === true)"
+            ".validate": "newData.isBoolean() && newData.val() === true"
           }
         },
         "messages": {
           ".indexOn": ["createdAt"],
           "$messageId": {
-            ".write": "auth != null && !data.exists() && newData.child('senderId').val() === auth.uid && (data.parent().parent().child('participants').child(auth.uid).val() === true || newData.parent().parent().child('participants').child(auth.uid).val() === true)",
+            ".write": "auth != null && !data.exists() && newData.child('senderId').val() === auth.uid && ($chatId.beginsWith(auth.uid + '_') || $chatId.contains('_' + auth.uid + '_'))",
             ".validate": "newData.hasChildren(['messageId', 'senderId', 'senderName', 'text', 'createdAt']) && newData.child('messageId').val() === $messageId && newData.child('senderId').val() === auth.uid && newData.child('senderName').isString() && newData.child('senderName').val().length >= 1 && newData.child('senderName').val().length <= 100 && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 1000 && newData.child('createdAt').isNumber()",
             "$other": {
               ".validate": false
@@ -154,7 +154,7 @@
         ".read": "auth != null && auth.uid === $uid",
         ".indexOn": ["lastTimestamp"],
         "$chatId": {
-          ".write": "auth != null && (auth.uid === $uid || newData.child('otherUserId').val() === auth.uid || root.child('chats').child($chatId).child('participants').child(auth.uid).val() === true)",
+          ".write": "auth != null && (auth.uid === $uid || $chatId.beginsWith(auth.uid + '_') || $chatId.contains('_' + auth.uid + '_'))",
           ".validate": "newData.hasChildren(['chatId', 'otherUserId', 'otherUserName', 'lastMessage', 'lastTimestamp', 'unread']) && newData.child('chatId').val() === $chatId && newData.child('otherUserId').isString() && newData.child('otherUserName').isString() && newData.child('lastMessage').isString() && newData.child('lastMessage').val().length <= 1000 && newData.child('lastTimestamp').isNumber() && newData.child('unread').isBoolean()",
           "otherUserAvatar": {
             ".validate": "newData.isString() && newData.val().length <= 1000"
