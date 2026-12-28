@@ -16,6 +16,7 @@ import com.campusfind.app.fragments.ProfileFragment;
 import com.campusfind.app.repositories.AuthRepository;
 import com.campusfind.app.utils.PreferenceManager;
 import com.campusfind.app.utils.ShakeDetector;
+import com.campusfind.app.utils.UpdateChecker;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
@@ -62,6 +63,7 @@ public class MainActivity extends AppCompatActivity {
 
         if (savedInstanceState == null) {
             switchToFragment(R.id.nav_home, new HomeFragment());
+            UpdateChecker.checkForUpdate(this, binding.mainCoordinator, false);
         } else {
             updateFabVisibility(currentTabId);
         }

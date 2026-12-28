@@ -16,6 +16,7 @@ public class PreferenceManager {
     private static final String KEY_REMEMBER_EMAIL = "key_remember_email";
     private static final String KEY_LAST_EMAIL = "key_last_email";
     private static final String KEY_ONBOARDING_DONE = "key_onboarding_done";
+    private static final String KEY_DISMISSED_UPDATE_VERSION = "key_dismissed_update_version";
 
     private final SharedPreferences prefs;
 
@@ -76,5 +77,13 @@ public class PreferenceManager {
 
     public void setOnboardingDone(boolean done) {
         prefs.edit().putBoolean(KEY_ONBOARDING_DONE, done).apply();
+    }
+
+    public int getDismissedUpdateVersion() {
+        return prefs.getInt(KEY_DISMISSED_UPDATE_VERSION, 0);
+    }
+
+    public void setDismissedUpdateVersion(int versionCode) {
+        prefs.edit().putInt(KEY_DISMISSED_UPDATE_VERSION, versionCode).apply();
     }
 }

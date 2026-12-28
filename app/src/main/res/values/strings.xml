@@ -192,4 +192,13 @@
     <string name="empty_messages_subtitle">Open any report and tap Message Poster to start a private conversation.</string>
     <string name="empty_chat_hint">Start the conversation below to coordinate returning or claiming this item.</string>
     <string name="chat_about_format">Re: %1$s</string>
+
+    <!-- In-App Update Checker -->
+    <string name="pref_check_updates">Check for Updates</string>
+    <string name="pref_check_updates_desc">Look for a newer Campus Find APK release</string>
+    <string name="update_available_title">Update Available</string>
+    <string name="btn_update_now">Update Now</string>
+    <string name="btn_later">Later</string>
+    <string name="update_up_to_date">You\'re on the latest version!</string>
+    <string name="update_check_failed">Could not check for updates right now.</string>
 </resources>

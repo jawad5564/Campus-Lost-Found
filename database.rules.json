@@ -170,6 +170,12 @@
           }
         }
       }
+    },
+    "appConfig": {
+      "latestVersion": {
+        ".read": true,
+        ".write": false
+      }
     }
   }
 }

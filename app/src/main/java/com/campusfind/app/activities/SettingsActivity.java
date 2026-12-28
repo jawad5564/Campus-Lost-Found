@@ -6,12 +6,14 @@ import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 
+import com.campusfind.app.BuildConfig;
 import com.campusfind.app.R;
 import com.campusfind.app.databinding.ActivitySettingsBinding;
 import com.campusfind.app.repositories.AuthRepository;
 import com.campusfind.app.utils.IntentUtils;
 import com.campusfind.app.utils.PreferenceManager;
 import com.campusfind.app.utils.ShakeDetector;
+import com.campusfind.app.utils.UpdateChecker;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -64,6 +66,10 @@ public class SettingsActivity extends AppCompatActivity {
                     isChecked ? "Local notification preference enabled." : "Local notification preference disabled.",
                     Snackbar.LENGTH_SHORT).show();
         });
+
+        binding.tvCurrentVersion.setText(getString(R.string.about_version_format, BuildConfig.VERSION_NAME));
+        binding.rowCheckUpdates.setOnClickListener(v ->
+                UpdateChecker.checkForUpdate(this, binding.getRoot(), true));
 
         binding.rowAbout.setOnClickListener(v ->
                 startActivity(new Intent(this, AboutActivity.class)));
