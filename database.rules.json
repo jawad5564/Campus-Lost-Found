@@ -132,9 +132,9 @@
       "$chatId": {
         ".read": "auth != null && data.child('participants').child(auth.uid).val() === true",
         "participants": {
-          ".write": "auth != null && !data.exists() && newData.child(auth.uid).val() === true",
+          ".write": "auth != null && ((!data.exists() && newData.child(auth.uid).val() === true) || (data.exists() && data.child(auth.uid).val() === true))",
           "$participantUid": {
-            ".validate": "newData.isBoolean() && newData.val() === true"
+            ".validate": "newData.isBoolean() && newData.val() === true && (!data.parent().exists() || data.val() === true)"
           }
         },
         "messages": {
